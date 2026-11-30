@@ -183,7 +183,7 @@ function render(){
   $('link').textContent = state.link || '—';
   $('pay').href = link;
   if(client){ $('sumbig').textContent = fmtSum(a)+' грн'; $('cliTo').textContent = fop.name + (o?' · замовлення '+o:''); $('hint').textContent='Натисніть кнопку на телефоні або відскануйте QR-код'; }
-  state.msg = ok ? `Оплата ${fmtSum(a)} грн${o?' (замовлення '+o+')':''} 💐\nНатисніть посилання — відкриється ваш банк із заповненим платежем:\n${state.link}\nПісля оплати надішліть, будь ласка, квитанцію в ${shop.contact} 🙏` : '';
+  state.msg = ok ? `Оплата ${fmtSum(a)} грн${o?' (замовлення '+o+')':''} 💐\nНатисніть посилання — відкриється ваш банк із заповненим платежем:\n${state.link}\nКоли оплатите, напишіть нам, будь ласка 🙏` : '';
   $('msg').disabled = !ok;
 }
 async function copy(text, btn, label){
@@ -202,7 +202,7 @@ if(client){
   $('genOnly').hidden=true; $('inputs').hidden=true; $('out').hidden=true;
   $('cliTop').hidden=false; $('pay').hidden=false;
   $('title').textContent='Оплата замовлення';
-  $('note').textContent='Після оплати, будь ласка, надішліть квитанцію в Instagram '+shop.contact+' 🙏';
+  $('note').textContent='Коли оплатите, напишіть нам, будь ласка 🙏';
   document.title='Оплата '+client.a+' грн';
 }
 render();
