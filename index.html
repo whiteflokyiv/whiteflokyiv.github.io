@@ -153,7 +153,7 @@ const save = (k,v) => { try{ localStorage.setItem(k,v); }catch{} };
 let shop = SHOPS.find(s=>s.id===load('shop')) || SHOPS[0];
 let fop = FOPS.find(f=>f.id===load('fop')) || FOPS[0];
 // Коротке посилання: ?<магазин><ФОП><сума>[-<замовлення>], напр. ?wh1250-1532
-const code = decodeURIComponent(location.search.slice(1));
+const code = decodeURIComponent(location.search.slice(1).split('&')[0]);
 // Сайт одного магазину: ?<ФОП><сума>[-<замовлення>], напр. ?y1250-1532
 const m = code.match(/^([a-z])(\d{1,7}(?:\.\d{1,2})?)(?:-(.{1,40}))?$/);
 const client = m && FOPS.find(f=>f.id[0]===m[1]) ? {a:+m[2], o:m[3]||''} : null;
