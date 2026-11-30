@@ -120,8 +120,8 @@ const SHOPS = [
   {id:'white-flo', label:'White Flo', contact:'@white_flo_kyiv'}
 ];
 const FOPS = [
-  {id:'yudin', label:'ФОП Юдін', name:'ФОП Юдін Олександр Юрійович', iban:'UA223220010000026001320071047', code:'3479105851'},
-  {id:'kharadzha', label:'ФОП Хараджа', name:'ФОП Хараджа Маргарита Вікторівна', iban:'UA763220010000026005330089360', code:'3464300265'}
+  {id:'yudin', label:'ФОП Юдін О.Ю.', short:'ФОП Юдін О.Ю.', name:'ФОП Юдін Олександр Юрійович', iban:'UA223220010000026001320071047', code:'3479105851'},
+  {id:'kharadzha', label:'ФОП Хараджа М.В.', short:'ФОП Хараджа М.В.', name:'ФОП Хараджа Маргарита Вікторівна', iban:'UA763220010000026005330089360', code:'3464300265'}
 ];
 const PURPOSE = 'Оплата за квіткову продукцію';
 /* Адреса цієї сторінки в інтернеті (GitHub Pages або ваш домен). Порожньо — посилання банку НБУ. */
@@ -179,12 +179,12 @@ function render(){
   const q = qrcode(0,'M'); q.addData(link,'Byte'); q.make();
   $('qr').innerHTML = q.createSvgTag({cellSize:4, margin:2, scalable:true});
   $('qr').classList.toggle('off', !ok);
-  $('hint').textContent = ok ? `${fmtSum(a)} грн → ${fop.name}` : 'Введіть суму — з’явиться QR-код і посилання';
+  $('hint').textContent = ok ? `${fmtSum(a)} грн → ${fop.short}` : 'Введіть суму — з’явиться QR-код і посилання';
   const short = ok && SITE_URL ? SITE_URL + '?' + fop.id[0] + a + (o ? '-' + encodeURIComponent(o) : '') : '';
   state.link = ok ? (short || link) : '';
   $('link').textContent = state.link || '—';
   $('pay').href = link;
-  if(client){ $('sumbig').textContent = fmtSum(a)+' грн'; $('cliTo').textContent = fop.name + (o?' · замовлення '+o:''); $('hint').textContent='Натисніть кнопку на телефоні або відскануйте QR-код'; }
+  if(client){ $('sumbig').textContent = fmtSum(a)+' грн'; $('cliTo').textContent = fop.short + (o?' · замовлення '+o:''); $('hint').textContent='Натисніть кнопку на телефоні або відскануйте QR-код'; }
   state.msg = ok ? `Оплата ${fmtSum(a)} грн${o?' (замовлення '+o+')':''} 💐\nНатисніть посилання — відкриється ваш банк із заповненим платежем:\n${state.link}\nКоли оплатите, напишіть нам, будь ласка 🙏` : '';
   $('msg').disabled = !ok;
 }
