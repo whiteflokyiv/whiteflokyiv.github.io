@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Посилання на оплату</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: робочий інструмент флориста, швидкий і теплий
+   IDEA: квитанція-листівка, вкладена в букет
+   PICTURE: великий QR у рамці-листівці з гілочкою
+   COLOUR and TYPE: глибокий зелений, пелюстковий рожевий, кораловий акцент; Fraunces + Manrope
+   LAYOUT: одна колонка: магазин, ФОП, сума, QR, посилання */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6ece8,#14211a);--card:light-dark(#fffdfb,#1d2e25);--ink:light-dark(#1b2a21,#eef2ec);
+--mute:light-dark(#5d6b62,#a9b8ad);--green:light-dark(#1f3b2d,#cfe3d3);--line:light-dark(#e6d6d0,#2e4437);
+--acc:#d9533c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:520px;margin:0 auto;padding:clamp(20px,4vw,44px) 16px 48px}
+h1{font:600 clamp(32px,7vw,42px)/1.05 Fraunces,Georgia,serif;margin:0 0 18px;color:var(--green);text-wrap:balance}
+.lbl{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.seg button{flex:1 1 140px;min-height:48px;padding:6px 12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;font:600 15px/1.2 Manrope,sans-serif;cursor:pointer}
+.seg button small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+.seg button[aria-pressed=true]{background:var(--green);color:var(--bg);border-color:var(--green)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 40px -24px rgba(31,59,45,.45);position:relative;overflow:hidden}
+.sprig{position:absolute;right:-14px;top:-30px;width:86px;pointer-events:none}
+.amt{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);margin-bottom:12px}
+.amt input{flex:1;border:0;background:none;color:var(--ink);font:700 clamp(28px,8vw,36px) Manrope,sans-serif;padding:10px 0;width:100%;outline:none}
+.amt span{font-weight:700;color:var(--mute)}
+.f{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font:16px Manrope,sans-serif;background:var(--bg);color:var(--ink);margin-bottom:12px}
+.amt:focus-within,.f:focus{border-color:var(--acc);outline:2px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+.err{color:var(--acc);font-size:14px;margin:-6px 0 10px;min-height:1em}
+.qrbox{background:#fff;border-radius:18px;padding:12px;margin:4px auto 8px;width:min(100%,280px);aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line)}
+.qrbox svg{width:100%;height:100%}
+.qrbox.off{opacity:.2;filter:blur(3px)}
+.hint{text-align:center;color:var(--mute);font-size:14px;margin:0 0 14px}
+.out{border-top:1px dashed var(--line);padding-top:14px}
+.row{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.row div{flex:1}.row small{display:block;color:var(--mute);font-size:13px}
+.row b{font-weight:600;overflow-wrap:anywhere}
+.link{font-size:13px;font-weight:400;color:var(--mute);word-break:break-all}
+.cp{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Manrope,sans-serif;cursor:pointer;white-space:nowrap}
+.big{display:flex;width:100%;align-items:center;justify-content:center;min-height:54px;border-radius:16px;border:0;background:var(--acc);color:#fff;font:700 17px Manrope,sans-serif;cursor:pointer;margin-top:8px}
+.big:disabled{background:var(--line);color:var(--mute);cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sumbig{text-align:center;font:700 clamp(36px,10vw,48px)/1.1 Manrope,sans-serif;color:var(--green);white-space:nowrap;margin:6px 0 4px}
+.pay{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:16px;background:var(--acc);color:#fff;font:700 18px Manrope,sans-serif;text-decoration:none;margin-top:4px}
+[hidden]{display:none!important}
+.note{margin-top:16px;color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:no-preference){.qrbox svg{animation:in .3s ease}@keyframes in{from{opacity:0}}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 id="title">Посилання на оплату · White Flo</h1>
+  <div id="genOnly">
+
+  <span class="lbl" id="l1">Магазин</span>
+  <div class="seg" id="shops" role="group" aria-labelledby="l1"></div>
+
+  <span class="lbl" id="l2">ФОП</span>
+  <div class="seg" id="fops" role="group" aria-labelledby="l2"></div>
+
+  </div>
+  <section class="card">
+    <svg class="sprig" viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M110 6 C80 30 60 60 40 110" stroke="#3f6b4f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g fill="#7fa68a"><ellipse cx="88" cy="30" rx="13" ry="6" transform="rotate(-35 88 30)"/><ellipse cx="66" cy="56" rx="13" ry="6" transform="rotate(25 66 56)"/><ellipse cx="56" cy="80" rx="12" ry="5.5" transform="rotate(-40 56 80)"/></g>
+      <circle cx="108" cy="8" r="9" fill="#f0b8ac"/><circle cx="104" cy="5" r="5" fill="#e88e7c"/>
+    </svg>
+    <div id="cliTop" hidden><div class="sumbig" id="sumbig"></div><p class="hint" id="cliTo"></p></div>
+    <div id="inputs">
+    <label class="lbl" for="amount">Сума</label>
+    <div class="amt"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0"><span>грн</span></div>
+    <div class="err" id="err"></div>
+    <label class="lbl" for="order">Номер замовлення або ім’я (необов’язково)</label>
+    <input class="f" id="order" maxlength="40" autocomplete="off" placeholder="Напр. 1532 або Олена">
+    </div>
+
+    <div class="qrbox off" id="qr" aria-label="QR-код для оплати"></div>
+    <p class="hint" id="hint">Введіть суму — з’явиться QR-код і посилання</p>
+
+    <a class="pay" id="pay" href="#" hidden>Оплатити в банку</a>
+    <div class="out" id="out">
+      <div class="row"><div><small>Призначення платежу</small><b id="pp"></b></div><button class="cp" type="button" data-k="pp">Копіювати</button></div>
+      <div class="row"><div><small>Посилання на оплату</small><b class="link" id="link">—</b></div><button class="cp" type="button" data-k="link">Копіювати</button></div>
+      <button class="big" type="button" id="msg" disabled>Копіювати для клієнта</button>
+    </div>
+  </section>
+
+  <p class="note" id="note">Клієнт відкриває посилання — бачить суму, QR-код і кнопку оплати. На телефоні кнопка відкриває банк із заповненим платежем.</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+/* ======= НАЛАШТУВАННЯ ======= */
+const SHOPS = [
+  {id:'white-flo', label:'White Flo', contact:'@white_flo_kyiv'}
+];
+const FOPS = [
+  {id:'yudin', label:'ФОП Юдін', name:'ФОП Юдін Олександр Юрійович', iban:'UA223220010000026001320071047', code:'3479105851'},
+  {id:'kharadzha', label:'ФОП Хараджа', name:'ФОП Хараджа Маргарита Вікторівна', iban:'UA763220010000026005330089360', code:'3464300265'}
+];
+const PURPOSE = 'Оплата за квіткову продукцію';
+/* Адреса цієї сторінки в інтернеті (GitHub Pages або ваш домен). Порожньо — посилання банку НБУ. */
+const SITE_URL = 'https://whiteflokyiv.github.io/';
+/* ============================ */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CP = {'Ё':0xA8,'ё':0xB8,'Є':0xAA,'є':0xBA,'І':0xB2,'і':0xB3,'Ї':0xAF,'ї':0xBF,'Ґ':0xA5,'ґ':0xB4,'’':0x92,'ʼ':0x92,'\'':0x27,'‘':0x91,'«':0xAB,'»':0xBB,'№':0xB9,'–':0x96,'—':0x97,'“':0x93,'”':0x94};
+function cp1251(str){
+  const out=[];
+  for(const ch of str){
+    const c=ch.codePointAt(0);
+    if(c<0x80) out.push(c);
+    else if(c>=0x410&&c<=0x44F) out.push(c-0x410+0xC0);
+    else if(CP[ch]!==undefined) out.push(CP[ch]);
+    else out.push(0x3F);
+  }
+  return out;
+}
+const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function nbuLink(f, amount, purpose){
+  const sum = Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+  const lines = ['BCD','002','2','UCT','',f.name.slice(0,70),f.iban,'UAH'+sum,f.code,'','',purpose.slice(0,140),''];
+  return 'https://bank.gov.ua/qr/' + b64url(cp1251(lines.join('\n')));
+}
+const fmtSum = a => a.toLocaleString('uk-UA',{minimumFractionDigits:a%1?2:0,maximumFractionDigits:2});
+const load = k => { try{ return localStorage.getItem(k); }catch{ return null; } };
+const save = (k,v) => { try{ localStorage.setItem(k,v); }catch{} };
+
+let shop = SHOPS.find(s=>s.id===load('shop')) || SHOPS[0];
+let fop = FOPS.find(f=>f.id===load('fop')) || FOPS[0];
+// Коротке посилання: ?<магазин><ФОП><сума>[-<замовлення>], напр. ?wh1250-1532
+const code = decodeURIComponent(location.search.slice(1));
+// Сайт одного магазину: ?<ФОП><сума>[-<замовлення>], напр. ?y1250-1532
+const m = code.match(/^([a-z])(\d{1,7}(?:\.\d{1,2})?)(?:-(.{1,40}))?$/);
+const client = m && FOPS.find(f=>f.id[0]===m[1]) ? {a:+m[2], o:m[3]||''} : null;
+if(client){ shop=SHOPS[0]; fop=FOPS.find(f=>f.id[0]===m[1]); }
+const state = {link:'', pp:'', msg:''};
+
+function seg(el, list, cur, sub){
+  el.innerHTML = list.map(x=>`<button type="button" data-id="${esc(x.id)}" aria-pressed="${x===cur}">${esc(x.label)}${sub?`<small>${esc(sub(x))}</small>`:''}</button>`).join('');
+}
+function render(){
+  seg($('shops'), SHOPS, shop); $('shops').hidden = $('l1').hidden = SHOPS.length<2;
+  seg($('fops'), FOPS, fop);
+  const raw = client ? '1' : $('amount').value.replace(',', '.').replace(/[^\d.]/g,'');
+  const a = client ? client.a : Math.round(parseFloat(raw)*100)/100;
+  const ok = a>0 && a<=1000000;
+  const o = client ? client.o : $('order').value.trim();
+  const pp = PURPOSE + (o ? ' №' + o : '');
+  $('err').textContent = raw && !ok ? 'Перевірте суму' : '';
+  $('pp').textContent = pp; state.pp = pp;
+  const link = nbuLink(fop, ok ? a : 1, pp);
+  const q = qrcode(0,'M'); q.addData(link,'Byte'); q.make();
+  $('qr').innerHTML = q.createSvgTag({cellSize:4, margin:2, scalable:true});
+  $('qr').classList.toggle('off', !ok);
+  $('hint').textContent = ok ? `${fmtSum(a)} грн → ${fop.name}` : 'Введіть суму — з’явиться QR-код і посилання';
+  const short = ok && SITE_URL ? SITE_URL + '?' + fop.id[0] + a + (o ? '-' + encodeURIComponent(o) : '') : '';
+  state.link = ok ? (short || link) : '';
+  $('link').textContent = state.link || '—';
+  $('pay').href = link;
+  if(client){ $('sumbig').textContent = fmtSum(a)+' грн'; $('cliTo').textContent = fop.name + (o?' · замовлення '+o:''); $('hint').textContent='Натисніть кнопку на телефоні або відскануйте QR-код'; }
+  state.msg = ok ? `Оплата ${fmtSum(a)} грн${o?' (замовлення '+o+')':''} 💐\nНатисніть посилання — відкриється ваш банк із заповненим платежем:\n${state.link}\nПісля оплати надішліть, будь ласка, квитанцію в ${shop.contact} 🙏` : '';
+  $('msg').disabled = !ok;
+}
+async function copy(text, btn, label){
+  if(!text) return;
+  try{ await navigator.clipboard.writeText(text); btn.textContent='Скопійовано ✓'; }
+  catch{ btn.textContent='Не вдалося скопіювати'; }
+  setTimeout(()=>btn.textContent=label,1800);
+}
+$('shops').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; shop=SHOPS.find(s=>s.id===b.dataset.id); save('shop',shop.id); render(); });
+$('fops').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; fop=FOPS.find(f=>f.id===b.dataset.id); save('fop',fop.id); render(); });
+document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',()=>copy(state[b.dataset.k], b, 'Копіювати')));
+$('msg').addEventListener('click', e=>copy(state.msg, e.currentTarget, 'Копіювати для клієнта'));
+$('amount').addEventListener('input', render);
+$('order').addEventListener('input', render);
+if(client){
+  $('genOnly').hidden=true; $('inputs').hidden=true; $('out').hidden=true;
+  $('cliTop').hidden=false; $('pay').hidden=false;
+  $('title').textContent='Оплата замовлення';
+  $('note').textContent='Після оплати, будь ласка, надішліть квитанцію в Instagram '+shop.contact+' 🙏';
+  document.title='Оплата '+client.a+' грн';
+}
+render();
+}
+</script>
+</body>
+</html>
