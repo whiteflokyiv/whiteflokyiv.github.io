@@ -68,6 +68,14 @@ h1{font-size:clamp(34px,8vw,46px)}
 .brand span{font:500 15px/1.3 Manrope,sans-serif;color:var(--mute)}
 .out .row{display:none}
 .out{border-top:0;padding-top:0}
+.or{margin:16px 0 8px}
+.banks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.banks a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:600 15px/1.2 Manrope,sans-serif;text-decoration:none;text-align:center}
+.banks a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sub{text-align:center;color:var(--mute);font-size:13px;margin:8px 0 0}
+.req{border-top:1px dashed var(--line);margin-top:16px;padding-top:2px}
+.req .row{align-items:center}
+.banks a{border-radius:4px}
 </style>
 </head>
 <body>
@@ -102,6 +110,19 @@ h1{font-size:clamp(34px,8vw,46px)}
     <p class="hint" id="hint">Введіть суму — з’явиться QR-код і посилання</p>
 
     <a class="pay" id="pay" href="#" hidden>Оплатити в банку</a>
+    <div id="banks" hidden>
+      <p class="hint or">або оберіть свій банк</p>
+      <div class="banks" id="bankrow"></div>
+      <p class="sub">Застосунок банку має бути встановлений на телефоні</p>
+    </div>
+    <div class="req" id="req" hidden>
+      <p class="hint or">або скопіюйте реквізити</p>
+      <div class="row"><div><small>Отримувач</small><b id="rqName"></b></div><button class="cp" type="button" data-k="rqName">Копіювати</button></div>
+      <div class="row"><div><small>IBAN</small><b id="rqIban"></b></div><button class="cp" type="button" data-k="rqIban">Копіювати</button></div>
+      <div class="row"><div><small>ЄДРПОУ / РНОКПП</small><b id="rqCode"></b></div><button class="cp" type="button" data-k="rqCode">Копіювати</button></div>
+      <div class="row"><div><small>Сума, грн</small><b id="rqSum"></b></div><button class="cp" type="button" data-k="rqSum">Копіювати</button></div>
+      <div class="row"><div><small>Призначення платежу</small><b id="rqPp"></b></div><button class="cp" type="button" data-k="rqPp">Копіювати</button></div>
+    </div>
     <div class="out" id="out">
       <div class="row"><div><small>Призначення платежу</small><b id="pp"></b></div><button class="cp" type="button" data-k="pp">Копіювати</button></div>
       <div class="row"><div><small>Посилання на оплату</small><b class="link" id="link">—</b></div><button class="cp" type="button" data-k="link">Копіювати</button></div>
@@ -148,6 +169,25 @@ function nbuLink(f, amount, purpose){
   const lines = ['BCD','002','2','UCT','',f.name.slice(0,70),f.iban,'UAH'+sum,f.code,'','',purpose.slice(0,140),''];
   return 'https://bank.gov.ua/qr/' + b64url(cp1251(lines.join('\n')));
 }
+/* Банки для кнопок вибору. ios: адреса застосунку банку, до якої дописується платіж НБУ;
+   and: ідентифікатор застосунку в Android. На iPhone оплатою перевіряли Приват24, monobank і Абанк; решту варто перевірити. */
+const BANKS = [
+  {name:'Приват24', ios:'https://www.privat24.ua/rd/send_qr/nbu/', and:'ua.privatbank.ap24'},
+  {name:'monobank', ios:'https://mbnk.app/qr/', and:'com.ftband.mono'},
+  {name:'Абанк', ios:'abank24://bank.gov.ua/qr/', and:'ua.com.abank'},
+  {name:'ПУМБ', ios:'https://mobile-app.pumb.ua/bank.gov.ua/qr/', and:''}
+];
+const NBU = 'https://bank.gov.ua/qr/';
+const UA = navigator.userAgent || '';
+/* &os=ios або &os=android в адресі показує кнопки банків і на комп’ютері, для перевірки */
+const OS = (location.search.match(/[?&]os=(ios|android)(?:&|$)/) || [])[1]
+  || (/iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(UA) ? 'android' : '');
+function bankLink(b, link){
+  const data = link.slice(NBU.length);
+  if(OS === 'ios') return b.ios ? b.ios + data : '';
+  if(OS === 'android') return b.and ? 'intent://bank.gov.ua/qr/' + data + '#Intent;scheme=https;package=' + b.and + ';S.browser_fallback_url=' + encodeURIComponent(link) + ';end' : '';
+  return '';
+}
 const fmtSum = a => a.toLocaleString('uk-UA',{minimumFractionDigits:a%1?2:0,maximumFractionDigits:2});
 const load = k => { try{ return localStorage.getItem(k); }catch{ return null; } };
 const save = (k,v) => { try{ localStorage.setItem(k,v); }catch{} };
@@ -160,7 +200,7 @@ const code = decodeURIComponent(location.search.slice(1).split('&')[0]);
 const m = code.match(/^([a-z])(\d{1,7}(?:\.\d{1,2})?)(?:-(.{1,40}))?$/);
 const client = m && FOPS.find(f=>f.id[0]===m[1]) ? {a:+m[2], o:m[3]||''} : null;
 if(client){ shop=SHOPS[0]; fop=FOPS.find(f=>f.id[0]===m[1]); }
-const state = {link:'', pp:'', msg:''};
+const state = {link:'', pp:'', msg:'', rqName:'', rqIban:'', rqCode:'', rqSum:'', rqPp:''};
 
 function seg(el, list, cur, sub){
   el.innerHTML = list.map(x=>`<button type="button" data-id="${esc(x.id)}" aria-pressed="${x===cur}">${esc(x.label)}${sub?`<small>${esc(sub(x))}</small>`:''}</button>`).join('');
@@ -184,6 +224,14 @@ function render(){
   state.link = ok ? (short || link) : '';
   $('link').textContent = state.link || '—';
   $('pay').href = link;
+  if(client){
+    const list = BANKS.map(b => [b.name, bankLink(b, link)]).filter(x => x[1]);
+    $('bankrow').innerHTML = list.map(x => `<a href="${esc(x[1])}">${esc(x[0])}</a>`).join('');
+    $('banks').hidden = !list.length;
+    const sum = Number.isInteger(a) ? String(a) : a.toFixed(2);
+    const rq = {rqName:fop.name, rqIban:String(fop.iban), rqCode:String(fop.code), rqSum:sum, rqPp:pp};
+    for(const k in rq){ state[k] = rq[k]; $(k).textContent = rq[k]; }
+  }
   if(client){ $('sumbig').textContent = fmtSum(a)+' грн'; $('cliTo').textContent = fop.short + (o?' · замовлення '+o:''); $('hint').textContent='Натисніть кнопку на телефоні або відскануйте QR-код'; }
   state.msg = ok ? `Оплата ${fmtSum(a)} грн${o?' (замовлення '+o+')':''} 💐\nНатисніть посилання — відкриється ваш банк із заповненим платежем:\n${state.link}\nКоли оплатите, напишіть нам, будь ласка 🙏` : '';
   $('msg').disabled = !ok;
@@ -202,7 +250,7 @@ $('amount').addEventListener('input', render);
 $('order').addEventListener('input', render);
 if(client){
   $('genOnly').hidden=true; $('inputs').hidden=true; $('out').hidden=true;
-  $('cliTop').hidden=false; $('pay').hidden=false;
+  $('cliTop').hidden=false; $('pay').hidden=false; $('req').hidden=false;
   $('title').textContent='Оплата замовлення';
   $('note').textContent='Коли оплатите, напишіть нам, будь ласка 🙏';
   document.title='Оплата '+client.a+' грн';
