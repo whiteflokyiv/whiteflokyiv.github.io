@@ -169,13 +169,19 @@ function nbuLink(f, amount, purpose){
   const lines = ['BCD','002','2','UCT','',f.name.slice(0,70),f.iban,'UAH'+sum,f.code,'','',purpose.slice(0,140),''];
   return 'https://bank.gov.ua/qr/' + b64url(cp1251(lines.join('\n')));
 }
-/* Банки для кнопок вибору. ios: адреса застосунку банку, до якої дописується платіж НБУ;
-   and: ідентифікатор застосунку в Android. На iPhone оплатою перевіряли Приват24, monobank і Абанк; решту варто перевірити. */
+/* Банки для кнопок вибору: ті, з яких уже платили на рахунки ФОП, і для яких відома адреса застосунку.
+   ios: адреса застосунку банку, до якої дописується платіж НБУ; and: ідентифікатор застосунку в Android;
+   andUrl: адреса для Android, якщо вона інша, ніж bank.gov.ua/qr/.
+   На iPhone оплатою перевіряли Приват24, monobank і Абанк; решту варто перевірити. */
 const BANKS = [
   {name:'Приват24', ios:'https://www.privat24.ua/rd/send_qr/nbu/', and:'ua.privatbank.ap24'},
   {name:'monobank', ios:'https://mbnk.app/qr/', and:'com.ftband.mono'},
   {name:'Абанк', ios:'abank24://bank.gov.ua/qr/', and:'ua.com.abank'},
-  {name:'ПУМБ', ios:'https://mobile-app.pumb.ua/bank.gov.ua/qr/', and:''}
+  {name:'ПУМБ', ios:'https://mobile-app.pumb.ua/bank.gov.ua/qr/', and:'com.fuib.android.spot.online', andUrl:'qr.bank.gov.ua/'},
+  {name:'Райффайзен', ios:'https://my-raif.apps.raiffeisen.ua/qr?payload=', and:'ua.raiffeisen.myraif'},
+  {name:'Сенс Банк', ios:'', and:'ua.alfabank.mobile.android'},
+  {name:'ОТП Банк', ios:'otpbankua://payment/qr/', and:'ua.otpbank.android'},
+  {name:'Укрсиббанк', ios:'com.ukrsibbank.ukrsibonline.new://bank.gov.ua/qr/', and:'com.ukrsibbank.uso.android'}
 ];
 const NBU = 'https://bank.gov.ua/qr/';
 const UA = navigator.userAgent || '';
@@ -185,7 +191,7 @@ const OS = (location.search.match(/[?&]os=(ios|android)(?:&|$)/) || [])[1]
 function bankLink(b, link){
   const data = link.slice(NBU.length);
   if(OS === 'ios') return b.ios ? b.ios + data : '';
-  if(OS === 'android') return b.and ? 'intent://bank.gov.ua/qr/' + data + '#Intent;scheme=https;package=' + b.and + ';S.browser_fallback_url=' + encodeURIComponent(link) + ';end' : '';
+  if(OS === 'android') return b.and ? 'intent://' + (b.andUrl || 'bank.gov.ua/qr/') + data + '#Intent;scheme=https;package=' + b.and + ';S.browser_fallback_url=' + encodeURIComponent(link) + ';end' : '';
   return '';
 }
 const fmtSum = a => a.toLocaleString('uk-UA',{minimumFractionDigits:a%1?2:0,maximumFractionDigits:2});
