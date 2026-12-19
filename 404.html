@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сторінку не знайдено</title>
+<script>
+// Стара адреса платформи /crm/… → /platform/… (з тим самим хвостом посилання)
+if (/^\/crm(\/|$)/.test(location.pathname))
+  location.replace('/platform/' + location.pathname.replace(/^\/crm\/?/, '') + location.search + location.hash);
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;padding:24px">
+<p>Сторінку не знайдено.</p>
+</body>
+</html>
